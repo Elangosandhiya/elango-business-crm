@@ -1,0 +1,27 @@
+{
+  "name": "elango-business-crm",
+  "version": "1.0.0",
+  "description": "Elango Business CRM — Full-Stack Business Directory & CRM Application",
+  "private": true,
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "start:server": "cd server && npm start",
+    "build": "npm --prefix client run build",
+    "build:client": "cd client && npm run build"
+  },
+  "keywords": [
+    "crm",
+    "business-directory",
+    "react",
+    "express",
+    "postgresql"
+  ],
+  "author": "Elango",
+  "license": "ISC",
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11"
+  }
+}
