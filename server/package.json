@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "db:init": "node src/scripts/init-db.js"
+    "db:init": "node src/scripts/init-db.js",
+    "auth:hash": "node src/scripts/hash-admin-password.js"
   },
   "keywords": ["crm", "express", "postgresql", "rest-api"],
   "author": "Elango",

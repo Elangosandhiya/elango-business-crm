@@ -4,8 +4,10 @@
  */
 import axios from 'axios';
 
+const apiOrigin = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: apiOrigin ? `${apiOrigin}/api` : '/api',
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -17,5 +19,21 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      error.response?.status === 401 &&
+      !error.config?.url?.startsWith('/auth/login')
+    ) {
+      localStorage.removeItem('crm_token');
+      if (window.location.pathname !== '/login') {
+        window.location.assign('/login');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default api;

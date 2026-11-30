@@ -1,6 +1,9 @@
 const express = require('express');
 const pool = require('../config/db');
+const authMiddleware = require('../middleware/auth.middleware');
 const router = express.Router();
+
+router.use(authMiddleware);
 
 router.use((_req, _res, next) => {
   if (!process.env.DATABASE_URL) {

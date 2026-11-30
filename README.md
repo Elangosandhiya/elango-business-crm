@@ -109,6 +109,33 @@ cp server/.env.example server/.env
 For hosted PostgreSQL providers such as Neon, use the connection string from the provider
 dashboard and keep its `sslmode=require` parameter; the server enables TLS for that URL.
 
+### Deploy to Vercel
+
+The frontend and API are deployed as separate Vercel projects from this repository:
+
+| Project | Root directory | Framework | Build command | Output directory |
+|---|---|---|---|---|
+| `elango-business-crm` | `client` | Vite | `npm run build` | `dist` |
+| `elango-business-crm-api` | `server` | Express | Vercel Express auto-detection | — |
+
+Set the production branch to `main` for both projects. The Express entry point at
+`server/src/index.js` is supported by Vercel's Express framework integration.
+
+Configure these production environment variables in the Vercel Dashboard:
+
+- Backend: `DATABASE_URL` (Neon connection string) and `FRONTEND_URL` (frontend origin,
+  such as `https://elango-business-crm.vercel.app`; comma-separate additional allowed origins),
+  `JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD_HASH`.
+- Frontend: `VITE_API_BASE_URL` (backend origin only, such as
+  `https://elango-business-crm-api.vercel.app`; the app appends `/api`).
+
+Generate a password hash locally with `npm --prefix server run auth:hash`; the password
+input is hidden and the script prints only its bcrypt hash. Generate `JWT_SECRET` locally
+with `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`. Enter
+these values directly in the backend project's Vercel environment settings; never commit
+them or put them in frontend variables. Redeploy after changing project environment
+variables. The frontend Vercel rewrite supports React Router deep links on page refresh.
+
 Initialize the category table before starting the server:
 
 ```bash
@@ -145,8 +172,8 @@ npm run start:server
 | Dashboard          | Stats cards, recent activity feed                        | 🟡 UI only |
 | Businesses         | PostgreSQL-backed create/list, search and category filter | ✅ Implemented |
 | Categories         | PostgreSQL-backed category CRUD                         | ✅ Implemented |
-| Admin Auth         | Secure login, JWT-protected routes                       | 🟡 UI only |
-| REST API           | Category and business endpoints                          | 🟡 Partial |
+| Admin Auth         | JWT login and protected business/category APIs          | ✅ Implemented |
+| REST API           | Auth, category, and business endpoints                  | 🟡 Partial |
 | Database           | PostgreSQL categories and businesses schema              | 🟡 Categories and businesses ready |
 
 ---
@@ -162,6 +189,7 @@ npm run start:server
 - [x] UI shell: Sidebar, Header, Layout, placeholder pages
 - [x] Axios API service pre-configured
 - [x] README documentation
+- [x] Vercel deployment settings, API origin, and SPA rewrite
 
 ### ⬜ Phase 2 — Database & Backend
 - [ ] PostgreSQL schema (businesses, categories, admins)
